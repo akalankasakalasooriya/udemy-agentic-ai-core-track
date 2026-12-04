@@ -14,7 +14,9 @@ db_path = week_dir / "vector_db"
 
 MINILM = "minilm"
 LARGE = "large"
+PREPROCESSED = "preprocessed"
 CHAT_MODEL = "gpt-4o-mini"
+PRO_MODEL = os.getenv("DAY5_MODEL", os.getenv("GPT_MODEL", "gpt-4o"))
 EMBEDDING_MODEL = "text-embedding-3-large"
 
 _client = None
@@ -70,4 +72,16 @@ def azure_chat(temperature=0):
         azure_deployment=CHAT_MODEL,
         temperature=temperature,
         timeout=120,
+    )
+
+
+def azure_openai():
+    from openai import AzureOpenAI
+
+    return AzureOpenAI(
+        azure_endpoint=os.getenv("GPT_ENDPOINT"),
+        api_key=os.getenv("GPT_KEY"),
+        api_version=os.getenv("GPT_API_VERSION"),
+        max_retries=8,
+        timeout=120.0,
     )

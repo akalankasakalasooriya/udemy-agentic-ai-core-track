@@ -9,8 +9,6 @@ from pydantic import BaseModel, Field
 WEEK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WEEK))
 
-from answer import answer_question, fetch_context
-from evaluation.test import load_tests
 from store import CHAT_MODEL
 
 client = AzureOpenAI(
@@ -65,8 +63,10 @@ def calculate_ndcg(keyword, docs, k=10):
     return calculate_dcg(relevances, k) / ideal
 
 
-def evaluate_retrieval(test, k=10):
-    docs = fetch_context(test.question)
+def evaluate_retrieval(test, k=10, fetch=None):
+    if fetch is None:
+        from answer import fetch_context as fetch
+    docs = fetch(test.question)
     mrr_scores = [calculate_mrr(keyword, docs) for keyword in test.keywords]
     ndcg_scores = [calculate_ndcg(keyword, docs, k) for keyword in test.keywords]
     found = sum(1 for score in mrr_scores if score > 0)
@@ -81,8 +81,10 @@ def evaluate_retrieval(test, k=10):
     )
 
 
-def evaluate_answer(test):
-    generated, docs = answer_question(test.question)
+def evaluate_answer(test, answer=None):
+    if answer is None:
+        from answer import answer_question as answer
+    generated, docs = answer(test.question)
     messages = [
         {
             "role": "system",
