@@ -226,3 +226,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# W6 pricer generated data
+W6-Finetune/hf-cache/
+W6-Finetune/jsonl/
+W6-Finetune/batches.pkl
+
+# Local Amazon review metadata for the Week 6 notebooks
+/data/
